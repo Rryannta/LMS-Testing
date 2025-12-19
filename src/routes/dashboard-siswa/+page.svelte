@@ -1,64 +1,74 @@
 <script lang="ts">
-    import type { PageData } from './$types';
-
-    // Gunakan destructuring langsung dari props
-    let { data }: { data: PageData } = $props();
-
-    // Gunakan optional chaining untuk keamanan
-    const profile = data.profile;
-    const namaSiswa = profile?.full_name ?? 'Siswa';
-    
-    // Untuk mengakses classes, gunakan casting tipe spesifik atau abaikan peringatan jika sudah yakin
-    // @ts-ignore
-    const namaKelas = profile?.classes?.name ?? 'Tanpa Kelas';
-
-    const menus = [
-        { title: 'Tugas Terkini', icon: '📝', desc: 'Cek tugas & upload file', color: 'bg-blue-500', link: '/dashboard-siswa/tugas' },
-        { title: 'Uji Kompetensi', icon: '✏️', desc: 'Kuis & Ujian online', color: 'bg-orange-500', link: '/dashboard-siswa/ujian' },
-        { title: 'Info Pengumuman', icon: '📢', desc: 'Info terbaru dari guru', color: 'bg-green-500', link: '/dashboard-siswa/pengumuman' },
-        { title: 'Materi TKJ', icon: '📚', desc: 'E-book & Video Tutorial', color: 'bg-purple-500', link: '/dashboard-siswa/materi' },
-    ];
+  let { data } = $props();
 </script>
 
-<div class="max-w-5xl mx-auto p-6">
-    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <div>
-            <h1 class="text-3xl font-bold text-slate-800">Halo, {namaSiswa}! 👋</h1>
-            <p class="text-slate-500 font-medium">Siswa Aktif — <span class="text-blue-600">{namaKelas}</span></p>
-        </div>
-        
-        <form method="POST" action="/logout">
-            <button type="submit" class="px-5 py-2 bg-red-50 text-red-600 rounded-xl font-bold hover:bg-red-100 transition-all border border-red-100">
-                Keluar Aplikasi
-            </button>
-        </form>
-    </header>
+<div class="max-w-4xl mx-auto p-6">
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-800">
+        Halo, {data.profile?.full_name}! 👋
+      </h1>
+      <p class="text-slate-500">Kelas: {data.profile?.classes?.name}</p>
+    </div>
+    <form method="POST" action="/logout">
+      <button
+        class="text-red-600 font-bold text-sm bg-red-50 px-4 py-2 rounded-xl"
+        >Keluar</button
+      >
+    </form>
+  </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {#each menus as menu}
-            <a href={menu.link} class="group bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-blue-400 transition-all flex items-center gap-5">
-                <div class="{menu.color} w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-lg shadow-inner text-white">
-                    {menu.icon}
-                </div>
-                <div>
-                    <h3 class="font-bold text-xl text-slate-800 group-hover:text-blue-600 transition-colors">{menu.title}</h3>
-                    <p class="text-slate-500 text-sm leading-relaxed">{menu.desc}</p>
-                </div>
+  <h2 class="font-bold text-xl mb-4 text-slate-700">Tugas Baru Untukmu 📝</h2>
+
+  <div class="space-y-4">
+    {#each data.assignments as task}
+      <div
+        class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-blue-600"
+      >
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="font-bold text-lg text-slate-800">{task.title}</h3>
+            <p class="text-xs text-blue-600 font-medium mb-2">
+              Guru: {task.profiles?.full_name}
+            </p>
+          </div>
+          {#if task.due_date}
+            <span
+              class="text-[10px] bg-red-50 text-red-600 px-2 py-1 rounded-full font-bold"
+            >
+              Deadline: {new Date(task.due_date).toLocaleDateString()}
+            </span>
+          {/if}
+        </div>
+
+        <p class="text-slate-600 text-sm mb-4 line-clamp-2">
+          {task.description}
+        </p>
+
+        <div class="flex gap-3">
+          {#if task.file_path}
+            <a
+              href="https://{data.project_id}.supabase.co/storage/v1/object/public/assignments/{task.file_path}"
+              target="_blank"
+              class="flex-1 text-center bg-slate-100 text-slate-700 py-2 rounded-xl text-sm font-bold hover:bg-slate-200"
+            >
+              📁 Lihat Materi
             </a>
-        {/each}
-    </div>
-
-    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-slate-800 text-white p-6 rounded-2xl">
-            <p class="text-slate-400 text-sm mb-1">NISN Terdaftar</p>
-            <p class="text-xl font-mono">{data.profile?.nisn_nip ?? '-'}</p>
+          {/if}
+          <a
+            href="/dashboard-siswa/tugas/{task.id}"
+            class="flex-1 bg-blue-600 text-white py-2 rounded-xl text-sm font-bold hover:bg-blue-700 text-center"
+          >
+            Kerjakan Tugas
+          </a>
         </div>
-        <div class="md:col-span-2 bg-blue-600 text-white p-6 rounded-2xl flex items-center justify-between">
-            <div>
-                <h4 class="font-bold text-lg">Siap Belajar Hari Ini?</h4>
-                <p class="text-blue-100 text-sm">Pastikan koneksi internet stabil saat mengerjakan ujian.</p>
-            </div>
-            <span class="text-4xl">🚀</span>
-        </div>
-    </div>
+      </div>
+    {:else}
+      <div
+        class="text-center p-10 bg-slate-50 rounded-2xl border-2 border-dashed"
+      >
+        <p class="text-slate-400">Belum ada tugas untuk kelasmu saat ini.</p>
+      </div>
+    {/each}
+  </div>
 </div>

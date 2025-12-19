@@ -2,31 +2,28 @@ import { redirect } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals }) => {
-  // 1. Pastikan session ada (Lapis keamanan kedua)
   const { session, user } = await locals.safeGetSession();
-  if (!session || !user) {
-    throw redirect(303, "/login");
-  }
+  if (!session || !user) throw redirect(303, "/login");
 
-  // 2. Ambil profil lengkap beserta nama kelas dari tabel 'classes'
-  // Kita menggunakan join query (classes(name))
-  const { data: profile, error } = await locals.supabase
+  // 1. Ambil profil siswa untuk tahu ID kelasnya
+  const { data: profile } = await locals.supabase
     .from("profiles")
-    .select(
-      `
-            full_name,
-            nisn_nip,
-            classes ( name )
-        `
-    )
+    .select("*, classes(name)")
     .eq("id", user.id)
     .single();
 
-  if (error) {
-    console.error("Gagal mengambil profil:", error.message);
-  }
+  if (profile?.role !== "siswa") throw redirect(303, "/dashboard-guru");
+
+  // 2. Ambil tugas khusus untuk kelas siswa ini
+  const { data: assignments } = await locals.supabase
+    .from("assignments")
+    .select("*, profiles(full_name)") // Ambil nama guru pembuat tugas
+    .eq("class_id", profile.class_id)
+    .order("id", { ascending: false });
 
   return {
     profile,
+    assignments: assignments ?? [],
+    project_id: "ncfsszqdxmanpfjripon",
   };
 };

@@ -34,6 +34,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     classInfo,
     students,
     assignments: assignments ?? [],
+    project_id: "ncfsszqdxmanpfjripon",
   };
 };
 

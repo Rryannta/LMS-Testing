@@ -14,6 +14,22 @@
       <section class="bg-white p-6 rounded-2xl border shadow-sm">
         <h2 class="text-xl font-bold mb-4">Buat Tugas Baru</h2>
 
+        {#if form?.message}
+          <div
+            class="p-3 bg-red-100 text-red-700 rounded-xl mb-4 font-bold border border-red-200"
+          >
+            Error: {form.message}
+          </div>
+        {/if}
+
+        {#if form?.success}
+          <div
+            class="p-3 bg-green-100 text-green-700 rounded-xl mb-4 font-bold border border-green-200"
+          >
+            Tugas Berhasil Terposting!
+          </div>
+        {/if}
+
         <form
           method="POST"
           action="?/createAssignment"
@@ -28,7 +44,6 @@
             class="w-full p-3 border rounded-xl"
             required
           />
-
           <textarea
             name="description"
             placeholder="Instruksi tugas..."
@@ -49,7 +64,7 @@
           </div>
 
           <div
-            class="p-4 bg-blue-50 border-2 border-dashed border-blue-200 rounded-2xl mt-4"
+            class="p-4 bg-blue-50 border-2 border-dashed border-blue-200 rounded-2xl"
           >
             <label class="block text-sm font-bold text-blue-700 mb-2"
               >Lampirkan File Materi/Soal</label
@@ -83,6 +98,34 @@
               {task.description}
             </p>
 
+            {#if task.file_path}
+              <div
+                class="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="text-xl">📄</span>
+                  <span class="text-sm font-medium text-slate-700"
+                    >Lampiran Materi</span
+                  >
+                </div>
+                <a
+                  href="https://{data.project_id}.supabase.co/storage/v1/object/public/assignments/{task.file_path}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-blue-700"
+                >
+                  Buka File
+                </a>
+              </div>
+            {/if}
+
+            <a
+              href="/dashboard-guru/tugas/{task.id}"
+              class="text-xs bg-slate-800 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-black"
+            >
+              Lihat Hasil & Nilai ({task.submissions?.[0]?.count ?? 0})
+            </a>
+
             {#if task.due_date}
               <div
                 class="mt-4 flex items-center gap-2 text-red-600 text-xs font-bold bg-red-50 w-fit px-3 py-1 rounded-full"
@@ -105,7 +148,7 @@
       </section>
     </div>
 
-    <div class="bg-slate-50 p-6 rounded-2xl border">
+    <div class="bg-slate-50 p-6 rounded-2xl border h-fit">
       <h2 class="font-bold text-lg mb-4">
         Peserta Didik ({data.students?.length})
       </h2>
@@ -125,21 +168,5 @@
         {/each}
       </div>
     </div>
-
-    {#if form?.message}
-      <div
-        class="p-3 bg-red-100 text-red-700 rounded-xl mb-4 font-bold border border-red-200"
-      >
-        Error: {form.message}
-      </div>
-    {/if}
-
-    {#if form?.success}
-      <div
-        class="p-3 bg-green-100 text-green-700 rounded-xl mb-4 font-bold border border-green-200"
-      >
-        Tugas Berhasil Terposting!
-      </div>
-    {/if}
   </div>
 </div>
