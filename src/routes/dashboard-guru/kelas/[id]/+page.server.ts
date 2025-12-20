@@ -140,4 +140,24 @@ export const actions: Actions = {
 
     return { success: true };
   },
+
+  createAnnouncement: async ({ request, params, locals }) => {
+    const { user } = await locals.safeGetSession();
+    const formData = await request.formData();
+
+    const title = formData.get("title") as string;
+    const content = formData.get("content") as string;
+    const is_urgent = formData.get("is_urgent") === "on";
+
+    const { error } = await locals.supabase.from("announcements").insert({
+      teacher_id: user?.id,
+      class_id: parseInt(params.id),
+      title,
+      content,
+      is_urgent,
+    });
+
+    if (error) return fail(400, { message: "Gagal posting: " + error.message });
+    return { success: true };
+  },
 };

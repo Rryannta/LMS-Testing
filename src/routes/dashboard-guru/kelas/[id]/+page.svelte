@@ -104,6 +104,55 @@
         </form>
       </section>
 
+      <section
+        class="bg-amber-50 p-6 rounded-2xl border border-amber-200 shadow-sm mb-6"
+      >
+        <h2
+          class="text-xl font-bold mb-4 text-amber-800 flex items-center gap-2"
+        >
+          <span>📢</span> Buat Pengumuman Kelas
+        </h2>
+
+        <form
+          method="POST"
+          action="?/createAnnouncement"
+          use:enhance
+          class="space-y-3"
+        >
+          <input
+            name="title"
+            type="text"
+            placeholder="Judul Pengumuman (Contoh: Info Ujian)"
+            class="w-full p-3 border rounded-xl"
+            required
+          />
+          <textarea
+            name="content"
+            placeholder="Isi pengumuman..."
+            class="w-full p-3 border rounded-xl"
+            rows="3"
+            required
+          ></textarea>
+          <div class="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="is_urgent"
+              id="urgent"
+              class="w-4 h-4"
+            />
+            <label for="urgent" class="text-sm font-bold text-amber-900"
+              >Tandai sebagai Penting/Urgent</label
+            >
+          </div>
+          <button
+            type="submit"
+            class="bg-amber-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-amber-700 transition-all"
+          >
+            Posting Pengumuman
+          </button>
+        </form>
+      </section>
+
       <section class="space-y-4">
         <h2 class="text-xl font-bold italic text-slate-700">
           Tugas Terposting ({data.assignments?.length ?? 0})
