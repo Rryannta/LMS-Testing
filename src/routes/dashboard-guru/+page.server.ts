@@ -22,7 +22,7 @@ export const load: PageServerLoad = async ({ locals }) => {
   const { data: myMappings } = await locals.supabase
     .from("teacher_mappings")
     .select("*, classes(name)")
-    .eq("teacher_id", user.id);
+    .eq("teacher_id", user.id)
 
   return { profile, allClasses, myMappings };
 };
@@ -33,7 +33,7 @@ export const actions: Actions = {
     const formData = await request.formData();
 
     const classId = formData.get("classId");
-    const subjectName = formData.get("subjectName");
+    const subjectName = formData.get("subjectName") as string;
 
     if (!classId || !subjectName) {
       return fail(400, { message: "Kelas dan Mapel wajib diisi" });

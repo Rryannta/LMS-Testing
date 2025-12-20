@@ -32,6 +32,29 @@
         <h2 class="font-bold text-green-700 mt-2">Tugas Sudah Dikumpulkan</h2>
         <p class="text-green-600 text-sm">Status: {data.submission.status}</p>
       </div>
+      <div
+        class="mt-8 p-8 bg-white border-2 border-blue-100 rounded-3xl shadow-sm text-center"
+      >
+        {#if data.submission.grade !== null}
+          <p class="text-sm font-bold text-slate-400 uppercase tracking-widest">
+            Nilai Tugas Anda
+          </p>
+          <h2 class="text-7xl font-black text-blue-600 my-4">
+            {data.submission.grade}
+          </h2>
+          <div
+            class="inline-block px-4 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold"
+          >
+            Sudah Dinilai oleh Guru
+          </div>
+        {:else}
+          <span class="text-4xl">⏳</span>
+          <h2 class="font-bold text-slate-700 mt-2">Menunggu Penilaian</h2>
+          <p class="text-slate-500 text-sm">
+            Jawaban Anda sudah terkirim, mohon tunggu guru memberikan nilai.
+          </p>
+        {/if}
+      </div>
     {:else}
       <form
         method="POST"

@@ -5,25 +5,33 @@ export const load: PageServerLoad = async ({ locals }) => {
   const { session, user } = await locals.safeGetSession();
   if (!session || !user) throw redirect(303, "/login");
 
-  // 1. Ambil profil siswa untuk tahu ID kelasnya
+  // 1. Ambil Profil & Nama Kelas untuk di Header
   const { data: profile } = await locals.supabase
     .from("profiles")
-    .select("*, classes(name)")
+    .select("full_name, class_id, classes(name)")
     .eq("id", user.id)
     .single();
 
-  if (profile?.role !== "siswa") throw redirect(303, "/dashboard-guru");
-
-  // 2. Ambil tugas khusus untuk kelas siswa ini
-  const { data: assignments } = await locals.supabase
+  // 2. Ambil daftar tugas, dikelompokkan berdasarkan Mapel
+  // Note: Pastikan tabel assignments Anda punya kolom 'subject_name'
+  const { data: subjects } = await locals.supabase
     .from("assignments")
-    .select("*, profiles(full_name)") // Ambil nama guru pembuat tugas
-    .eq("class_id", profile.class_id)
-    .order("id", { ascending: false });
+    .select(
+      `
+            subject_name,
+            teacher_id,
+            profiles:teacher_id (full_name)
+        `
+    )
+    .eq("class_id", profile?.class_id);
+
+  // Menghilangkan duplikasi agar satu mapel hanya muncul satu card
+  const uniqueSubjects = Array.from(
+    new Map(subjects?.map((item) => [item.subject_name, item])).values()
+  );
 
   return {
     profile,
-    assignments: assignments ?? [],
-    project_id: "ncfsszqdxmanpfjripon",
+    subjects: uniqueSubjects ?? [],
   };
 };

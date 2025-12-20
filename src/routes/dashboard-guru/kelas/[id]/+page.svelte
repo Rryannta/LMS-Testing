@@ -1,12 +1,30 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   let { data, form } = $props();
+
+  function confirmDelete(e: Event) {
+    if (
+      !confirm(
+        "Apakah Anda yakin ingin menghapus tugas ini? Semua jawaban siswa juga akan terhapus."
+      )
+    ) {
+      e.preventDefault();
+    }
+  }
 </script>
 
 <div class="max-w-6xl mx-auto p-6">
-  <header class="mb-8">
-    <a href="/dashboard-guru" class="text-blue-600 font-medium">← Kembali</a>
-    <h1 class="text-3xl font-bold mt-2">Kelas {data.classInfo?.name}</h1>
+  <header class="mb-8 flex justify-between items-end">
+    <div>
+      <a href="/dashboard-guru" class="text-blue-600 font-medium">← Kembali</a>
+      <h1 class="text-3xl font-bold mt-2">Kelas {data.classInfo?.name}</h1>
+    </div>
+    <a
+      href="/dashboard-guru/kelas/{data.classInfo?.id}/rekap"
+      class="bg-slate-800 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-black transition-all shadow-sm"
+    >
+      📊 Lihat Rekap Nilai
+    </a>
   </header>
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -44,6 +62,8 @@
             class="w-full p-3 border rounded-xl"
             required
           />
+
+          <input type="hidden" name="subject_name" value={data.subject_name} />
           <textarea
             name="description"
             placeholder="Instruksi tugas..."
@@ -91,8 +111,45 @@
 
         {#each data.assignments as task}
           <div
-            class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-blue-600"
+            class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm border-l-4 border-l-blue-600 relative"
           >
+            <form
+              method="POST"
+              action="?/deleteAssignment"
+              use:enhance={() => {
+                // Fungsi ini berjalan saat tombol diklik
+                return async ({ result, update }) => {
+                  // update() akan memberitahu SvelteKit untuk menjalankan kembali fungsi 'load'
+                  // sehingga tampilan otomatis sinkron dengan database tanpa refresh manual
+                  await update();
+
+                  if (result.type === "success") {
+                    console.log("Tugas berhasil dihapus");
+                  }
+                };
+              }}
+              onsubmit={confirmDelete}
+              class="absolute top-4 right-4"
+            >
+              <input type="hidden" name="id" value={task.id} />
+              <button
+                type="submit"
+                class="p-2 text-slate-400 hover:text-red-600 transition-colors"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-5 h-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2m-6 0h4"
+                  ></path>
+                </svg>
+              </button>
+            </form>
             <h4 class="font-bold text-lg text-slate-800">{task.title}</h4>
             <p class="text-slate-600 text-sm mt-2 whitespace-pre-line">
               {task.description}
