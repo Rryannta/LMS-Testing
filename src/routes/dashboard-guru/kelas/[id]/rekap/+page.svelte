@@ -10,7 +10,7 @@
   );
 
   // Fungsi helper nilai (sama seperti sebelumnya namun dengan pewarnaan)
-  function getScoreColor(score: any) {
+  function getScoreColor(score: string | number) {
     if (score === "-") return "text-slate-300";
     const num = Number(score);
     if (num < 75) return "bg-red-50 text-red-600 border-red-100";
@@ -42,21 +42,35 @@
   );
 
   // Fungsi cerdas untuk mengonversi tabel menjadi file Excel
+  // GANTI function exportToExcel() yang lama dengan ini:
+
   function exportToExcel() {
     const table = document.querySelector("table");
+
+    // PERBAIKAN: Cek apakah tabel ada. Jika tidak, berhenti (return).
+    // Ini menghilangkan garis merah pada 'table.outerHTML'
+    if (!table) return;
+
     const html = table.outerHTML;
 
-    // Gunakan Blob untuk membuat file data
     const url = "data:application/vnd.ms-excel," + encodeURIComponent(html);
     const link = document.createElement("a");
-    link.download = `Rekap_Nilai_${data.classInfo?.name}_${new Date().toLocaleDateString()}.xls`;
+    // Gunakan optional chaining (?.) pada classInfo jaga-jaga jika data belum load
+    link.download = `Rekap_Nilai_${data.classInfo?.name ?? "Kelas"}_${new Date().toLocaleDateString()}.xls`;
     link.href = url;
     link.click();
   }
 </script>
 
 <div class="max-w-7xl mx-auto p-6 space-y-8">
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <a
+    href="/dashboard-guru/kelas/{data.classInfo?.id}"
+    class="inline-flex items-center gap-2 text-indigo-600 text-sm font-bold hover:underline mb-4"
+  >
+    <span>←</span> Kembali ke Halaman Kelas
+  </a>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
     <div
       class="bg-white p-6 rounded-[2.5rem] border-2 border-red-100 shadow-sm relative overflow-hidden group"
     >

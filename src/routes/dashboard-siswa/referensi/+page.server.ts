@@ -1,7 +1,7 @@
 import { env } from "$env/dynamic/public";
 import type { PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
   const apiKey = env.PUBLIC_GOOGLE_API_KEY;
 
   // 1. Ambil Materi Lokal dari Guru (Supabase)
@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     .select("*")
     .order("created_at", { ascending: false });
 
-  // 2. Daftar Topik untuk Merandom Konten (Agar tidak hanya ASJ)
+  // 2. Daftar Topik Default (Jika tidak ada pencarian)
   const topics = [
     "Teknik Komputer Jaringan",
     "Teknologi Informasi Terbaru",
@@ -24,32 +24,39 @@ export const load: PageServerLoad = async ({ locals }) => {
     "Artificial Intelligence",
   ];
 
-  // Pilih satu topik secara acak setiap kali halaman dimuat
-  const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+  // --- BAGIAN LOGIKA PENCARIAN (YANG BENAR) ---
 
-  // Encode agar aman di URL (spasi jadi %20)
-  const query = encodeURIComponent(randomTopic);
+  // Cek apakah ada parameter '?q=' di URL?
+  const searchQuery = url.searchParams.get("q");
 
-  // 3. Request ke API dengan Topik Acak
+  // Jika ada search, pakai itu. Jika tidak, pilih random dari topik.
+  const keyword = searchQuery
+    ? searchQuery
+    : topics[Math.floor(Math.random() * topics.length)];
+
+  // Encode keyword agar aman masuk URL API
+  const query = encodeURIComponent(keyword);
+
+  // ---------------------------------------------
+  // (JANGAN ADA KODE 'randomTopic' LAGI DI SINI, HAPUS BAGIAN ITU)
+  // ---------------------------------------------
+
+  // 3. Request ke API dengan Keyword yang sudah dipilih di atas
   const ytUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=14&q=tutorial+${query}&type=video&key=${apiKey}`;
   const booksUrl = `https://www.googleapis.com/books/v1/volumes?q=${query}&maxResults=14&key=${apiKey}`;
 
   // Jalankan kedua request secara paralel
-  const [ytRes, booksRes] = await Promise.all([
-    fetch(ytUrl), // Ingat: Jika masih di localhost dan dibatasi, mungkin perlu header Referer
-    fetch(booksUrl),
-  ]);
+  const [ytRes, booksRes] = await Promise.all([fetch(ytUrl), fetch(booksUrl)]);
 
   const ytData = await ytRes.json();
   const booksData = await booksRes.json();
 
-  // Log untuk mengecek topik apa yang sedang tampil di terminal
-  console.log(`Menampilkan referensi topik: ${randomTopic}`);
+  console.log(`Menampilkan referensi topik: ${keyword}`);
 
   return {
     localMaterials: localMaterials ?? [],
     youtubeVideos: ytData.items ?? [],
     googleBooks: booksData.items ?? [],
-    currentTopic: randomTopic, // Kirim nama topik ke frontend agar siswa tahu
+    currentTopic: keyword, // Pastikan ini 'keyword', bukan 'randomTopic'
   };
 };

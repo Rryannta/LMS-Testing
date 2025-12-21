@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { goto } from "$app/navigation";
   let { data } = $props();
   let activeFilter = $state("All");
+  let searchText = $state("");
 
   // 1. Definisi Tipe agar tidak error merah
   interface YouTubeVideo {
@@ -62,6 +64,13 @@
       ? allMaterials
       : allMaterials.filter((m) => m.category === activeFilter)
   );
+
+  function handleSearch() {
+    if (searchText.trim()) {
+      // Arahkan ke URL dengan parameter ?q=keyword
+      goto(`/dashboard-siswa/referensi?q=${encodeURIComponent(searchText)}`);
+    }
+  }
 </script>
 
 <div class="max-w-7xl mx-auto p-6 space-y-10 bg-[#F8FAFC] min-h-screen">
@@ -87,9 +96,12 @@
 
     <div class="relative w-full md:w-96">
       <span class="absolute left-4 top-3 text-slate-400">🔍</span>
+
       <input
         type="text"
-        placeholder="Cari materi spesifik..."
+        bind:value={searchText}
+        onkeydown={(e) => e.key === "Enter" && handleSearch()}
+        placeholder="Cari materi lalu tekan Enter..."
         class="w-full pl-12 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
       />
     </div>
@@ -153,7 +165,7 @@
           class="bg-white rounded-[2rem] border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col group h-full"
         >
           <div
-            class="relative w-full bg-slate-100 overflow-hidden shrink-0"
+            class="relative w-full bg-slate-100 overflow-hidden shrink-0 group"
             style="aspect-ratio: 16/9;"
           >
             {#if item.thumb}
@@ -164,9 +176,20 @@
               />
             {:else}
               <div
-                class="w-full h-full flex items-center justify-center text-4xl opacity-20"
+                class="w-full h-full flex flex-col items-center justify-center p-6 text-center transition-transform duration-500 group-hover:scale-105
+            {item.category === 'Video'
+                  ? 'bg-gradient-to-br from-purple-500 to-indigo-600'
+                  : 'bg-gradient-to-br from-teal-400 to-emerald-600'}"
               >
-                {item.icon}
+                <span class="text-5xl mb-2 drop-shadow-md">
+                  {item.category === "Video" ? "▶️" : "📚"}
+                </span>
+
+                <p
+                  class="text-white font-black text-[10px] uppercase tracking-widest opacity-80 line-clamp-2 px-4"
+                >
+                  {item.title}
+                </p>
               </div>
             {/if}
 

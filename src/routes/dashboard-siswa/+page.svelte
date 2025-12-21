@@ -36,13 +36,38 @@
         Selamat datang, {data.profile?.full_name}!
       </p>
     </div>
-    <form method="POST" action="/logout">
-      <button
-        class="bg-red-50 text-red-600 px-6 py-2 rounded-2xl font-bold hover:bg-red-100 transition-all"
+    <a
+      href="/dashboard-siswa/profile"
+      class="flex items-center gap-3 bg-white border border-slate-200 pl-1.5 pr-4 py-1.5 rounded-full hover:shadow-md hover:border-indigo-200 transition-all group"
+    >
+      <div
+        class="w-9 h-9 rounded-full bg-slate-100 overflow-hidden border border-slate-100 flex items-center justify-center shrink-0"
       >
-        Keluar
-      </button>
-    </form>
+        {#if data.user?.user_metadata?.avatar_url || data.profile?.avatar_url}
+          <img
+            src={data.profile?.avatar_url ||
+              data.user?.user_metadata?.avatar_url}
+            alt="Avatar"
+            class="w-full h-full object-cover"
+          />
+        {:else}
+          <span class="text-lg">👤</span>
+        {/if}
+      </div>
+
+      <div class="text-left hidden md:block">
+        <p
+          class="text-[10px] text-slate-400 font-bold uppercase tracking-wider leading-none mb-0.5"
+        >
+          Akun Saya
+        </p>
+        <p
+          class="text-xs font-black text-slate-700 group-hover:text-indigo-600 transition-colors"
+        >
+          Kelola Profil
+        </p>
+      </div>
+    </a>
   </header>
 
   <h2 class="text-xl font-bold text-slate-700 mb-6 ml-2">

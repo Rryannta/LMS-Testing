@@ -1,6 +1,22 @@
 <script lang="ts">
-  import { page } from "$app/state";
+  import { page } from "$app/stores"; // Gunakan stores agar reaktif otomatis
   let { children } = $props();
+
+  // Fungsi Logika Navigasi Pintar
+  function isMenuItemActive(menuHref: string, currentPath: string) {
+    // 1. Khusus Menu "Beranda" (/dashboard-siswa)
+    if (menuHref === "/dashboard-siswa") {
+      // Menyala jika URL sama persis, ATAU jika sedang membuka halaman Tugas
+      return (
+        currentPath === menuHref ||
+        currentPath.startsWith("/dashboard-siswa/tugas")
+      );
+    }
+
+    // 2. Untuk Menu Lainnya (Referensi, Profil, Nilai, dll)
+    // Menyala jika URL diawali dengan link menu tersebut
+    return currentPath.startsWith(menuHref);
+  }
 </script>
 
 <div class="flex min-h-screen bg-slate-50">
@@ -15,16 +31,16 @@
 
     <nav class="flex-1 px-4 space-y-2">
       {@render navItem("/dashboard-siswa", "🏠", "Beranda")}
-      <!-- {@render navItem("/dashboard-siswa/tugas", "📝", "Tugas")} -->
       {@render navItem("/dashboard-siswa/kuis", "⚡", "Uji Kompetensi")}
       {@render navItem("/dashboard-siswa/pengumuman", "📢", "Pengumuman")}
       {@render navItem("/dashboard-siswa/referensi", "📚", "Pusat Referensi")}
+      {@render navItem("/dashboard-siswa/nilai", "📊", "Nilai")}
     </nav>
 
     <div class="p-4 border-t border-slate-100">
       <form method="POST" action="/logout">
         <button
-          class="w-full flex items-center gap-3 px-4 py-3 text-red-600 font-bold hover:bg-red-50 rounded-2xl transition-all"
+          class="w-full bg-red-50 text-red-600 px-6 py-2 rounded-2xl font-bold hover:bg-red-100 transition-all flex items-center justify-center gap-2"
         >
           <span>🚪</span> Keluar
         </button>
@@ -41,7 +57,7 @@
   <a
     {href}
     class="flex items-center gap-3 px-4 py-3 rounded-2xl font-bold transition-all
-     {page.url.pathname === href
+      {isMenuItemActive(href, $page.url.pathname)
       ? 'bg-blue-600 text-white shadow-lg shadow-blue-200'
       : 'text-slate-500 hover:bg-slate-50'}"
   >

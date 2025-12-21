@@ -14,7 +14,7 @@
 </script>
 
 <div class="max-w-3xl mx-auto p-6">
-  <a href="/dashboard-siswa" class="text-blue-600 text-sm font-bold"
+  <a href="/dashboard-siswa/tugas" class="text-blue-600 text-sm font-bold"
     >← Kembali</a
   >
 
