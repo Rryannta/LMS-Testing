@@ -83,4 +83,37 @@
       {/each}
     </div>
   </section>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+    <a
+      href="/dashboard-guru/referensi/tambah"
+      class="group relative bg-white p-6 rounded-[2.5rem] border-2 border-slate-100 hover:border-indigo-200 hover:shadow-xl transition-all overflow-hidden"
+    >
+      <div class="relative z-10 flex flex-col h-full justify-between">
+        <div>
+          <div
+            class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform"
+          >
+            📤
+          </div>
+          <h3 class="text-xl font-black text-slate-800 leading-tight">
+            Upload Referensi
+          </h3>
+          <p class="text-xs text-slate-400 font-bold mt-2 leading-relaxed">
+            Bagikan E-Book PDF atau Video Tutorial YouTube untuk siswa.
+          </p>
+        </div>
+
+        <div
+          class="mt-6 flex items-center gap-2 text-indigo-600 font-black text-xs uppercase tracking-widest group-hover:gap-4 transition-all"
+        >
+          <span>Tambah Baru</span>
+          <span>→</span>
+        </div>
+      </div>
+
+      <div
+        class="absolute -right-6 -bottom-6 w-32 h-32 bg-indigo-50 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-700"
+      ></div>
+    </a>
+  </div>
 </div>

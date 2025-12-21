@@ -37,16 +37,36 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
   // 4. Ambil nama mata pelajaran yang diklaim guru untuk kelas ini
   const { data: mapping } = await locals.supabase
-    .from("class_teacher_mapping")
+    .from("teacher_mappings")
     .select("subject_name")
     .eq("class_id", classId)
     .eq("teacher_id", user.id)
     .single();
 
+  // Tambahkan pengambilan data pengumuman agar Daftar Pengumuman tidak kosong
+  const { data: announcements } = await locals.supabase
+    .from("announcements")
+    .select("*")
+    .eq("class_id", classId) // Filter berdasarkan ID kelas saat ini
+    .order("created_at", { ascending: false });
+
+  const { data: quizzes } = await locals.supabase
+    .from("quizzes")
+    .select(
+      `
+        *,
+        quiz_questions(count)
+    `
+    )
+    .eq("class_id", classId)
+    .order("created_at", { ascending: false });
+
   return {
     classInfo,
     students,
     assignments: assignments ?? [],
+    announcements: announcements ?? [],
+    quizzes: quizzes ?? [],
     project_id: "ncfsszqdxmanpfjripon",
     subject_name: mapping?.subject_name ?? "Umum",
   };
@@ -147,17 +167,70 @@ export const actions: Actions = {
 
     const title = formData.get("title") as string;
     const content = formData.get("content") as string;
-    const is_urgent = formData.get("is_urgent") === "on";
+    const type = formData.get("type") as string; // 'all' atau nama mapel
+    const link_url = formData.get("link_url") as string;
+    const file = formData.get("announcementMedia") as File;
 
+    let media_url = link_url || null;
+    let media_type = link_url ? "link" : null;
+
+    // 1. Logika Upload Media jika ada file (Max 50MB di Supabase)
+    if (file && file.size > 0) {
+      const fileExt = file.name.split(".").pop();
+      const fileName = `announcement-${Date.now()}.${fileExt}`;
+      const path = `announcements/${fileName}`;
+
+      const { data: uploadData, error: uploadError } =
+        await locals.supabase.storage
+          .from("assignments") // Kita gunakan bucket yang sama agar praktis
+          .upload(path, file);
+
+      if (!uploadError) {
+        // Ambil URL Publik
+        const { data: urlData } = locals.supabase.storage
+          .from("assignments")
+          .getPublicUrl(path);
+
+        media_url = urlData.publicUrl;
+        media_type = file.type.startsWith("image/") ? "image" : "video";
+      }
+    }
+
+    // 2. Simpan ke Database
     const { error } = await locals.supabase.from("announcements").insert({
       teacher_id: user?.id,
       class_id: parseInt(params.id),
       title,
       content,
-      is_urgent,
+      type,
+      media_url,
+      media_type,
     });
 
-    if (error) return fail(400, { message: "Gagal posting: " + error.message });
+    if (error) return fail(400, { message: "Gagal: " + error.message });
+    return { success: true };
+  },
+
+  // ACTION HAPUS PENGUMUMAN
+  deleteAnnouncement: async ({ request, locals }) => {
+    const { session } = await locals.safeGetSession();
+    if (!session) return fail(401);
+
+    const formData = await request.formData();
+    const id = formData.get("id"); // Mengambil ID dari input hidden
+
+    if (!id) return fail(400, { message: "ID pengumuman tidak ditemukan" });
+
+    const { error } = await locals.supabase
+      .from("announcements")
+      .delete()
+      .eq("id", id);
+
+    if (error) {
+      console.error("Gagal hapus pengumuman:", error.message);
+      return fail(400, { message: "Gagal menghapus: " + error.message });
+    }
+
     return { success: true };
   },
 };
